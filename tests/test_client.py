@@ -315,9 +315,20 @@ def test_generate_rejects_vllm_missing_logprob_sentinel():
         _run_generate(client)
 
 
-def test_generate_rejects_logprob_token_id_mismatch():
+@pytest.mark.parametrize(
+    "identity",
+    [
+        {"token": "token_id:8"},
+        {"token_id": 8},
+        {"token_id": True},
+        {"token_id": -1},
+        {"token_id": "7"},
+        {"token_id": None},
+    ],
+)
+def test_generate_rejects_logprob_token_id_mismatch(identity):
     client = _FakeClient()
-    client.choice["logprobs"]["content"][0]["token"] = "token_id:8"
+    client.choice["logprobs"]["content"][0].update(identity)
 
     with pytest.raises(
         MalformedGenerateResponseError,
@@ -854,3 +865,12 @@ def test_generate_forwards_reasoning_state_without_classifying_acceptance(
     assert result["completion_ids"] == [7, 8]
     assert result["completion_logprobs"] == [-0.1, -0.2]
     assert result["content"] == ""
+
+
+def test_generate_accepts_numeric_token_ids_from_vllm_032():
+    # vLLM 0.32+ /inference/v1/generate reports {"token_id": <int>} entries.
+    client = _FakeClient()
+    for entry in client.choice["logprobs"]["content"]:
+        entry["token_id"] = int(entry.pop("token")[9:])
+    numeric = _run_generate(client)
+    assert numeric == _run_generate(_FakeClient())

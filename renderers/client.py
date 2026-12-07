@@ -134,6 +134,18 @@ def parse_generate_response(raw: bytes) -> dict[str, Any]:
     return payload
 
 
+def _logprob_token_id(entry: Mapping[str, Any]) -> int | None:
+    # vLLM 0.32+ reports the sampled token as a numeric ``token_id``; older
+    # servers (and the "token_id:<n>" string form) are still accepted.
+    if "token_id" in entry:
+        token_id = entry["token_id"]
+        return token_id if type(token_id) is int and token_id >= 0 else None
+    token = entry.get("token")
+    if isinstance(token, str) and token.startswith("token_id:") and token[9:].isdigit():
+        return int(token[9:])
+    return None
+
+
 def _parse_completion_logprobs(
     choice: Mapping[str, Any], completion_ids: list[int]
 ) -> list[float]:
@@ -161,7 +173,7 @@ def _parse_completion_logprobs(
                 f"Engine response choice.logprobs.content[{index}] must be an object."
             )
         expected_token = f"token_id:{completion_ids[index]}"
-        if entry.get("token") != expected_token:
+        if _logprob_token_id(entry) != completion_ids[index]:
             raise MalformedGenerateResponseError(
                 f"Engine response choice.logprobs.content[{index}].token must be {expected_token!r}."
             )

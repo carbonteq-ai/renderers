@@ -84,6 +84,19 @@ which the accounting below depends on.
 distribution rename and version source described above. Rebase review: keep
 the name and the version path; take upstream's dependency changes.
 
+### Numeric log-prob token IDs (backport of upstream `b4f4ab1`)
+
+`renderers/client.py` reads a completion log-prob entry's token from a numeric
+`token_id`, as vLLM 0.32+ `/inference/v1/generate` reports it (the CarbonTeq
+vLLM v0.35 fork included), and still accepts the older `"token_id:<n>"`
+string. Without it every rollout through `generate` against vLLM v0.35 fails
+with `MalformedGenerateResponseError`. Ported by hand from upstream
+`b4f4ab1` ("Accept native numeric logprob token IDs from vLLM 0.32"): that
+commit also touches upstream-only compact and top-k log-prob parsers this fork
+does not have. Tests: the token-identity mismatch cases from upstream and
+`test_generate_accepts_numeric_token_ids_from_vllm_032`. Retire on the next
+rebase onto upstream, which contains it.
+
 ### Declared httpx dependency
 
 `renderers/client.py` imports `httpx`, which upstream never declares; it
