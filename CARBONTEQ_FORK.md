@@ -10,7 +10,7 @@ in the Posttrain repository (`carbonteq-ai/rl`); the implementation plan is
 
 ## Status
 
-Candidate, published to GitHub. The latest release is `carbonteq-v0.1.12.post1.dev2` (pre-release); see Releases.
+Candidate, published to GitHub. The latest release is `carbonteq-v0.1.12.post1.dev4` (pre-release; vLLM 0.35 numeric log-prob token IDs); see Releases.
 
 Source-only sampled-mask correction, branch `codex/lfm-sampled-mask`, based on
 ledger commit `d1458bf1a665278b05ac6e9ed0611abc78f953a8` (published dev2 behavior).
